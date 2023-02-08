@@ -1,1 +1,1 @@
-Welcome to the PlateUpTutorials wiki!
+Welcome to the PlateUpTutorials wiki! Check out the table of contents on the right side for more information.
