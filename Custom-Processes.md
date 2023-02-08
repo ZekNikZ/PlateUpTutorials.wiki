@@ -159,3 +159,15 @@ protected override void OnPostActivate(KitchenMods.Mod mod)
     // ...
 }
 ```
+
+## 5. Creating a custom process icon
+
+At this point, you should have everything you need to create custom process! The only thing left is to change the in-game icon for the process. This is a complicated process that requires you to have the ability to create an asset bundle for your mod (see the asset bundle tutorial for information about this).
+
+Creating a process icon has the following main steps:
+1. Preparing your Unity project
+2. Creating the process icon sprite
+3. Creating the TextMeshPro sprite asset
+4. Loading the sprite asset into the game
+
+**_This section is still in construction. Let @ZekNikZ#0878 know on the PlateUp! modding Discord if you would like him to expedite finishing this section._**
