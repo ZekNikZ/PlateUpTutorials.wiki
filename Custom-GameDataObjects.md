@@ -124,7 +124,7 @@ public class MyItem : CustomItem
         {
             Process = GDOUtils.GetCastedGDO<Process, MyProcess>(),  // reference to the base process
             Result = Refs.Tomato,                                   // reference to the resulting item
-            Duration = 1,                                           // duration of the process
+            Duration = 1,                                           // duration of the process, in seconds
             IsBad = false,                                          // (optional) whether this item transformation is bad (and the game will warn you about it, such as when burning something cookable)
             RequiresWrapper = false                                 // (optional) whether this item transformation can only be done if the starting item is in a wrapper (e.g., chopped carrots => cooked carrots require a wok).
                                                                     //     Generally, you should avoid setting this to `true`. For example, if you want to cook a piece of meat in a wok,
