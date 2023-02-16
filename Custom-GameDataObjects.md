@@ -33,18 +33,11 @@ public class MyProcess : ModProcess
     public override bool CanObfuscateProgress => true;
 
     // The localization information for this process. This must be set for at least one language. 
-    public override LocalisationObject<ProcessInfo> Info
+    public override List<(Locale, ProcessInfo)> InfoList => new()
     {
-        get
-        {
-            var info = new LocalisationObject<ProcessInfo>();
-
-            // Note: for testing, I recommend setting "my_custom_icon" to "knead" for now until we add the custom icon
-            info.add(Locale.English, LocalisationUtils.CreateProcessInfo("My Process", "my_custom_icon"));
-
-            return info;
-        }
-    }
+        // Note: for testing, I recommend setting "my_custom_icon" to "knead" for now until we add the custom icon (step 5)
+        (Locale.English, LocalisationUtils.CreateProcessInfo("My Process", "<sprite name=\"my_custom_icon\">"))
+    };
 
     // This is property which you probably don't need. Setting this allows a custom dish to require this process but
     // makes the game think it is a different process when checking for kitchen validity when selling appliances. The
@@ -160,7 +153,7 @@ protected override void OnPostActivate(KitchenMods.Mod mod)
 }
 ```
 
-## 5. (WIP) Creating a custom process icon
+## 5. Creating a custom process icon
 
 At this point, you should have everything you need to create custom process! The only thing left is to change the in-game icon for the process. This is a complicated process that requires you to have the ability to create an asset bundle for your mod (see the asset bundle tutorial for information about this).
 
@@ -170,6 +163,76 @@ Creating a process icon has the following main steps:
 3. Creating the TextMeshPro sprite asset
 4. Loading the sprite asset into the game
 
-**_This section is still in construction. Let @ZekNikZ#0878 know on the PlateUp! modding Discord if you would like him to expedite finishing this section._**
+### 5.1. Preparing the unity project
+
+In order to create a process icon in your Unity project, you first need to install the TextMeshPro and 2D Sprites packages. Note: to ensure full compatibility with the game and this tutorial, I recommend installing specifically Unity 2020.3.43f1. 
+
+Go to `Window > Package Manager` and search for `TextMeshPro`. Click TextMeshPro in the list on the left and click install. Then search for `2D Sprite` and install that package.
+
+### 5.2. Creating the process icon sprite
+
+**From here, you have a big decision to make: the size of your process icons. The vanilla game uses 49x49px sprites and, thus, this tutorial will do so as well. You can use bigger sprites, but some of the numbers in this section and the next will be dependent on the size you choose.**
+
+Drag your process icon texture file (usually a .png) into your Unity project. Note that this file _can_ contain multiple icons if you wish. If so, just put them next to each other in a row. 
+
+Open your sprite texture in the inspector and change its properties to look like this:
+
+![image](https://user-images.githubusercontent.com/5414647/219452994-30bdb9db-b554-424a-bc81-4d21a0c128a4.png)
+
+Next, click "Sprite Editor." This will open the sprite editor which will be used to slice your sprite into its individual icons. Click "Slice" at the top, choose "Grid By Cell Size," set the pixel size to 49x49 and click "Slice." 
+
+![image](https://user-images.githubusercontent.com/5414647/219453485-22b20c41-e2b1-4b55-b308-cb69b2facf30.png)
+
+After this, you should see a box around each sprite in your image. Click "Apply" in the top right to save.
+
+Finally, click on each sprite (being careful not to accidentally drag the boxes) and change their names to something more recognizable. In my example, I am creating the sprite for a blend process, so I will rename the sprite to "blend."
+
+![image](https://user-images.githubusercontent.com/5414647/219453684-ddf69c57-9458-47d2-8545-15ece620e31b.png)
+
+Click "Apply" once more after changing the sprite names and close the window.
+
+### 5.3. Creating the TextMeshPro sprite asset
+
+Next, select the sprite in the Unity project explorer. Then right-click and create a TextMeshPro sprite asset:
+
+![image](https://user-images.githubusercontent.com/5414647/219453998-7f594b37-096e-4a27-a708-80002b8fd279.png)
+
+This will create a new sprite asset that has a blue "S" as its icon. **Important: once this asset is created, you need to rename the texture (NOT the sprite asset) to something else. I prefer to add the "Tex" to the end of the name.**
+
+Inspect the new sprite asset and open the "Sprite Glyph Table" tab. For each sprite listed, Change the "Glyph Metrics" properties as follows:
+* W: 73
+* H: 73
+* BX: -5.6
+* BY: 54.5
+* AD: 59.7
+* Scale: 1.8
+
+Next, modify the "Glyph Rect" section of each sprite. Set each W to 48 and each H to 49. Now, for the tricky part. You need to offset each sprite by 49 for the X. This means that the first sprite will have X = 0, the second will have X = 49, the third X = 98, etc. See the image below for a full completed example:
+
+![image](https://user-images.githubusercontent.com/5414647/219455527-8f6c7485-8fe7-4182-a34e-d95bef438fca.png)
+
+Finally, make sure your sprite asset (the blue "S" in a square) is marked for the `mod.assets` asset bundle. Rebuild your bundle and move over to Visual Studio.
+
+### 5.4. Loading the sprite asset into the game
+
+Next, we need to load the sprite asset into the game. This is pretty straightforward process. In your main mod file, after you load the asset bundle, put the following code:
+
+```cs
+Bundle.LoadAllAssets<Texture2D>();
+Bundle.LoadAllAssets<Sprite>();
+var spriteAsset = Bundle.LoadAsset<TMP_SpriteAsset>("myProcessSpriteAsset"); // use the name of your sprite ASSET here
+TMP_Settings.defaultSpriteAsset.fallbackSpriteAssets.Add(spriteAsset);
+spriteAsset.material = Object.Instantiate(TMP_Settings.defaultSpriteAsset.material);
+spriteAsset.material.mainTexture = Bundle.LoadAsset<Texture2D>("myProcessSpriteAssetTex"); // use the name of your sprite TEXTURE here
+```
+
+Finally, attach the icon to your custom process by modifying the `InfoList` property you created earlier:
+
+```cs
+public override List<(Locale, ProcessInfo)> InfoList => new()
+{
+    (Locale.English, LocalisationUtils.CreateProcessInfo("My Process", "<sprite name=\"blend\">")) // use the name of the sprite here, in my case "blend"
+};
+```
 
 ## 6. (WIP) Advanced: processes that result in partially-completed ItemGroups
