@@ -211,7 +211,7 @@ Next, modify the "Glyph Rect" section of each sprite. Set each W to 48 and each 
 
 ![image](https://user-images.githubusercontent.com/5414647/219455527-8f6c7485-8fe7-4182-a34e-d95bef438fca.png)
 
-Finally, make sure your sprite asset (the blue "S" in a square) is marked for the `mod.assets` asset bundle. Rebuild your bundle and move over to Visual Studio.
+Finally, make sure both your sprite asset (the blue "S" in a square) and your texture asset are marked for the `mod.assets` asset bundle. Rebuild your bundle and move over to Visual Studio.
 
 ### 5.4. Loading the sprite asset into the game
 
